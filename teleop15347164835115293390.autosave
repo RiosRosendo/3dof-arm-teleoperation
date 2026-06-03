@@ -1,0 +1,81 @@
+import peasy.*;
+
+PeasyCam cam;
+float shoulderAngle = 0;  // Ángulo del hombro
+float elbowAngle = 0;     // Ángulo del codo
+float wristPositionX = 0; // Posición X de la muñeca
+float wristPositionY = 0; // Posición Y de la muñeca
+float wristPositionZ = 0; // Posición Z de la muñeca
+
+PShape base, shoulder, upArm, loArm, end;
+
+void setup() {
+  size(1920, 1080, P3D);
+
+  // Configurar PeasyCam
+  cam = new PeasyCam(this, 600);
+
+  // Cargar los modelos 3D (asegúrate de que estos archivos estén en la carpeta "data")
+  base = loadShape("r5.obj");
+  shoulder = loadShape("r1.obj");
+  upArm = loadShape("r2.obj");
+  loArm = loadShape("r3.obj");
+  end = loadShape("r4.obj");
+}
+
+void draw() {
+  background(32);
+  smooth();
+  lights();
+  directionalLight(51, 102, 126, -1, 0, 0);
+
+  // Simular movimiento del brazo
+  shoulderAngle = sin(frameCount * 0.02) * PI/4;  // Movimiento sinusoidal del hombro
+  elbowAngle = cos(frameCount * 0.03) * PI/3;     // Movimiento sinusoidal del codo
+
+  noStroke();
+  translate(width / 2, height / 2);  // Centrar el brazo en la ventana
+  scale(6);  // Ajustar el tamaño del brazo
+
+  drawOrigin();  // Dibujar el punto de origen
+  drawRobot();
+}
+
+void drawRobot() {
+  fill(color(255, 227, 8));
+
+  // Ajustar la rotación del brazo para asegurar que esté vertical
+  translate(0, 0, 0);  // Posición base
+  shape(base);  // Dibujar la base
+
+  translate(0, 4, 0);
+  rotateY(shoulderAngle);  // Rotar el hombro alrededor del eje Y
+  shape(shoulder);  // Dibujar el hombro
+
+  // Brazo superior
+  translate(0, 25, 0);
+  rotateY(PI); // Rotación ajustada
+  rotateX(elbowAngle);  // Controlar la rotación del codo
+  shape(upArm);
+
+  // Brazo inferior
+  translate(0, 0, 50);
+  rotateY(PI); // Rotación ajustada
+  rotateX(elbowAngle);  // Controlar la rotación del brazo superior
+  shape(loArm);
+
+  // Efector final (Mano)
+  translate(0, 0, -50);
+  rotateY(PI);  // Rotación ajustada
+  rotateX(elbowAngle);  // Controlar la rotación del brazo inferior
+  shape(end);
+}
+
+// Función para dibujar un punto en el origen (0, 0, 0)
+void drawOrigin() {
+  pushMatrix();
+  translate(0, 0, 0);  // Posicionar el punto en el origen
+  fill(255, 0, 0);  // Color rojo para el punto de origen
+  sphere(10);  // Dibujar una pequeña esfera en el origen
+  popMatrix();
+}
